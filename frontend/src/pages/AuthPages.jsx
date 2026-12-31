@@ -54,14 +54,22 @@ export function RegisterPage() {
     const next = {};
     if (!values.name.trim()) next.name = 'Name is required';
     if (!/^\S+@\S+\.\S+$/.test(values.email)) next.email = 'Enter a valid email';
-    if (values.password.length < 6) next.password = 'Use at least 6 characters';
+    if (values.password.length < 8 || values.password.length > 72) next.password = 'Use 8 to 72 characters';
     if (values.password !== values.confirmPassword) next.confirmPassword = 'Passwords do not match';
     if (!values.phone.trim()) next.phone = 'Phone is required';
     if (!values.location.trim()) next.location = 'Location is required';
     setErrors(next);
     if (Object.keys(next).length) return;
     setLoading(true);
-    try { await register(values); toast.success('Account created. Please log in.'); navigate('/login'); } catch (error) { if (error.message) setErrors({ form: error.message }); } finally { setLoading(false); }
+    try {
+      await register(values);
+      toast.success('Account created. Please log in.');
+      navigate('/login');
+    } catch (error) {
+      const fieldErrors = error?.response?.data?.errors;
+      if (fieldErrors) setErrors(fieldErrors);
+      else setErrors({ form: error?.response?.data?.message || error.message || 'Unable to create account.' });
+    } finally { setLoading(false); }
   };
   return (
     <main className="grid min-h-screen place-items-center bg-canvas px-4 py-10">
