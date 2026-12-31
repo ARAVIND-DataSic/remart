@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import ImageUploader from './ImageUploader';
 import { categoryService } from '../../services/categoryService';
+import { asList } from '../../services/api';
 
 const empty = { title: '', description: '', categoryId: '', price: '', condition: '', usageMonths: '', location: '' };
 
@@ -13,7 +14,7 @@ export default function ProductForm({ initial, submitLabel = 'Publish product', 
   const [errors, setErrors] = useState({});
 
   useEffect(() => {
-    categoryService.list().then((data) => setCategories(data?.content || data || [])).catch(() => setCategories([]));
+    categoryService.list().then((data) => setCategories(asList(data))).catch(() => setCategories([]));
   }, []);
   useEffect(() => {
     if (initial) {

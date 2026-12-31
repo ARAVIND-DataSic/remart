@@ -12,6 +12,7 @@ import EmptyState from '../components/common/EmptyState';
 import ErrorState from '../components/common/ErrorState';
 import { categoryService } from '../services/categoryService';
 import { productService } from '../services/productService';
+import { asList } from '../services/api';
 
 export default function HomePage() {
   const [categories, setCategories] = useState([]);
@@ -24,8 +25,8 @@ export default function HomePage() {
     setError('');
     Promise.all([categoryService.list(), productService.list({ page: 0, size: 8 })])
       .then(([categoryData, productData]) => {
-        setCategories(categoryData?.content || categoryData || []);
-        setProducts(productData?.content || productData || []);
+        setCategories(asList(categoryData));
+        setProducts(asList(productData));
       })
       .catch((err) => setError(err?.response?.data?.message || 'Could not load marketplace data.'))
       .finally(() => setLoading(false));

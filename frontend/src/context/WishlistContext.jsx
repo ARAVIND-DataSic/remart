@@ -2,6 +2,7 @@ import { createContext, useContext, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { useAuth } from './AuthContext';
 import { wishlistService } from '../services/wishlistService';
+import { asList } from '../services/api';
 
 const WishlistContext = createContext(null);
 
@@ -17,7 +18,7 @@ export function WishlistProvider({ children }) {
     }
     setLoading(true);
     wishlistService.list()
-      .then((data) => setIds((data?.content || data || []).map((item) => item.id || item.productId)))
+      .then((data) => setIds(asList(data).map((item) => item.id || item.productId)))
       .catch(() => setIds([]))
       .finally(() => setLoading(false));
   }, [isAuthenticated]);

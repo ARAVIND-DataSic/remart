@@ -3,6 +3,12 @@ import toast from 'react-hot-toast';
 
 export const TOKEN_KEY = 'remart_access_token';
 export const unwrap = (response) => response?.data?.data;
+export const asList = (value) => {
+  if (Array.isArray(value)) return value;
+  if (Array.isArray(value?.items)) return value.items;
+  if (Array.isArray(value?.content)) return value.content;
+  return [];
+};
 
 const api = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:8080/api',

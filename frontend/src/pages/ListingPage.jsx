@@ -11,6 +11,7 @@ import EmptyState from '../components/common/EmptyState';
 import ErrorState from '../components/common/ErrorState';
 import { productService } from '../services/productService';
 import { categoryService } from '../services/categoryService';
+import { asList } from '../services/api';
 
 export default function ListingPage() {
   const [params, setParams] = useSearchParams();
@@ -29,7 +30,7 @@ export default function ListingPage() {
   });
 
   useEffect(() => {
-    categoryService.list().then((data) => setCategories(data?.content || data || [])).catch(() => setCategories([]));
+    categoryService.list().then((data) => setCategories(asList(data))).catch(() => setCategories([]));
   }, []);
 
   useEffect(() => {
@@ -38,7 +39,11 @@ export default function ListingPage() {
     const nextParams = Object.fromEntries(Object.entries(apiParams).filter(([, value]) => value !== '' && value != null && value !== 'newest').map(([key, value]) => [key, String(value)]));
     setParams(nextParams, { replace: true });
     productService.list(apiParams)
-      .then((data) => { setProducts(data?.content || data || []); setTotalPages(data?.totalPages || (data?.content ? 1 : 0)); })
+      .then((data) => {
+        const items = asList(data);
+        setProducts(items);
+        setTotalPages(data?.totalPages ?? (items.length > 0 ? 1 : 0));
+      })
       .catch((err) => setError(err?.response?.data?.message || 'Could not load products.'))
       .finally(() => setLoading(false));
   }, [filters, page]);

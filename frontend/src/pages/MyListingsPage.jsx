@@ -9,6 +9,7 @@ import EmptyState from '../components/common/EmptyState';
 import { ProductSkeleton } from '../components/common/LoadingSkeleton';
 import { productService } from '../services/productService';
 import { assetUrl, formatPrice } from '../utils/format';
+import { asList } from '../services/api';
 
 export default function MyListingsPage() {
   const [tab, setTab] = useState('available');
@@ -19,7 +20,7 @@ export default function MyListingsPage() {
 
   const load = () => {
     setLoading(true);
-    productService.mine({ status: tab }).then((data) => setProducts(data?.content || data || [])).catch(() => setProducts([])).finally(() => setLoading(false));
+    productService.mine({ status: tab }).then((data) => setProducts(asList(data))).catch(() => setProducts([])).finally(() => setLoading(false));
   };
   useEffect(load, [tab]);
 
